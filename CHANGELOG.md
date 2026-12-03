@@ -59,8 +59,7 @@ While the CLI is pre-1.0, minor versions may carry breaking changes to the publi
   earlier rule takes over completely. The account-wide limit of 60 redirect
   changes per hour is a retryable error with the wait time. A change refused
   while the site is publishing a deployment, or a failed publish, is a
-  retryable error that changed nothing. A `dhq launch` re-run warns when the
-  saved server is not Static Hosting and `--trailing-slash` cannot apply.
+  retryable error that changed nothing.
 - **`dhq domains primary <hostname>`**: make an active custom domain the one
   visitors land on. A domain that is not active is refused with the reason;
   one that is already primary is left as it is. While a deployment of the site
@@ -78,8 +77,9 @@ While the CLI is pre-1.0, minor versions may carry breaking changes to the publi
   an update that sends only `--trailing-slash` to another server type,
   reports a mode that could not be published (site busy, hourly limit,
   publish failed) as retryable while the rest of the update is saved, and a
-  `dhq launch` re-run applies it to the existing site, warning when the site
-  does not confirm the mode.
+  `dhq launch` re-run applies it to the existing site, warning when the saved
+  server is not Static Hosting and `--trailing-slash` cannot apply, or when
+  the site does not confirm the mode.
 - **`dhq domains add`** (and `dhq launch --custom-domain`) help and the skill
   now say the other half of the apex and www pair is also offered on later
   adds, redirecting to the site's primary domain; it is skipped only when it
