@@ -73,7 +73,10 @@ func explainTrailingSlashOnlyError(err error, onlyTrailingSlash bool, showCmd st
 // the trailing slash: it answers 409 (the site is busy publishing), 429 (the
 // hourly limit on redirect changes) or 503 (it could not be published), with a
 // message that says the server was saved. Each is worth retrying; retryCmd
-// sets only the mode. Other errors are returned unchanged.
+// sets only the mode. Other errors are returned unchanged, including a 409,
+// 429 or 503 whose message does not say the server was saved (a proxy or
+// maintenance page, a general request throttle): nothing was saved then, and
+// a retry that sets only the mode would drop the other changes.
 func explainTrailingSlashNotChanged(err error, requested bool, retryCmd string) error {
 	var apiErr *sdk.APIError
 	if !requested || !errors.As(err, &apiErr) {
@@ -85,8 +88,8 @@ func explainTrailingSlashNotChanged(err error, requested bool, retryCmd string) 
 		return err
 	}
 	msg := apiErr.Message
-	if msg == "" {
-		msg = "The server was saved, but the trailing slash setting was not changed"
+	if !strings.Contains(strings.ToLower(msg), "server was saved") {
+		return err
 	}
 	hint := "Only the trailing slash was not changed. Set it again in a moment with: " + retryCmd
 	if apiErr.RetryAfter > 0 {

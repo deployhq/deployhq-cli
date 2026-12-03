@@ -393,6 +393,43 @@ func TestServersUpdate_TrailingSlashNotPublishedIsAPartialSave(t *testing.T) {
 	}
 }
 
+// A 409, 429 or 503 that does not say the server was saved (a proxy or
+// maintenance page, a general request throttle, another conflict) saved
+// nothing: it is returned as it is, not as a partial save, and offers no
+// retry that would set only the trailing slash and drop the other changes.
+func TestServersUpdate_TrailingSlashErrorWithoutSaveIsNotAPartialSave(t *testing.T) {
+	cases := []struct {
+		name   string
+		status int
+		body   string
+	}{
+		{"409 other conflict", 409, `{"error":"Another update to this server is in progress"}`},
+		{"429 request throttle", 429, `{"error":"Rate limit exceeded","retry_after":60}`},
+		{"503 maintenance page", 503, `<html><body>Service Unavailable</body></html>`},
+		{"503 empty body", 503, ``},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			withResolvableContext(t)
+			domainsAPI(t, map[string]cannedResponse{
+				"PUT /projects/my-app/servers/srv-1": {tc.status, tc.body},
+			})
+
+			err := runServersCmd(t, "servers", "update", "srv-1", "--name", "renamed", "--trailing-slash", "force")
+			require.Error(t, err)
+			assert.NotContains(t, err.Error(), "server was saved")
+			var userErr *output.UserError
+			if errors.As(err, &userErr) {
+				assert.NotContains(t, userErr.Message, "server was saved")
+				assert.NotContains(t, userErr.Hint, "Only the trailing slash was not changed")
+				for _, b := range userErr.Recovery {
+					assert.NotEqual(t, "set_trailing_slash", b.Action)
+				}
+			}
+		})
+	}
+}
+
 // A launch re-run keeps deploying; the warning says how long to wait.
 func TestLaunchEnsureTrailingSlash_RateLimitedWarnsWithTheWait(t *testing.T) {
 	srv, _ := launchSettingsAPI(t, http.StatusTooManyRequests,
