@@ -141,7 +141,7 @@ dhq deployments retry abc123 -p my-app --json
 ```
 
 ### `dhq deployments rollback <identifier>`
-Rollback a deployment.
+Start a new deployment that takes the server back to the given deployment's revision. Pass the earlier, completed deployment to go back TO, not the one to undo. It must not be the most recent completed deployment on its server or group, so a failed deployment can't be recovered with rollback: the last good one is still the most recent completed deployment. Retry or deploy a fix instead.
 
 ```bash
 dhq deployments rollback abc123 -p my-app --json

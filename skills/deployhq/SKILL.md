@@ -139,8 +139,9 @@ Small steps, each one something the person can approve on its own:
 
 ### "Something went wrong"
 1. `dhq deployments logs <id> -p <project>` — read step logs
-2. `dhq rollback <id> -p <project> --json` — rollback if needed
+2. `dhq retry <id> -p <project> --json` — retry a failed deployment once the cause is fixed
 3. `dhq deployments abort <id> -p <project>` — abort if running
+4. `dhq rollback <earlier-id> -p <project> --json` — only when a deployment COMPLETED but the release is bad: pass the earlier completed deployment to go back to. A failed deployment can't be rolled back, and nor can the latest completed deployment, so never roll back automatically after a failure
 
 ### "Set up a new project"
 Same steps as "Set up DeployHQ for this project" above, checking with the person before each one:

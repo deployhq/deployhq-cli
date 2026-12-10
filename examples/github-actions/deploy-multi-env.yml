@@ -39,9 +39,3 @@ jobs:
 
       - name: Deploy to production
         run: dhq deploy --server production --revision ${{ github.sha }} --wait --json
-
-      - name: Rollback on failure
-        if: failure()
-        run: |
-          PREV=$(dhq deployments list --json | jq -r '.data.records[1].identifier')
-          dhq rollback "$PREV" --json

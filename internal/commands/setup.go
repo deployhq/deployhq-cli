@@ -493,9 +493,9 @@ dhq deployments watch <id> -p <project>
 dhq deployments logs <id> -p <project>
 ` + "```" + `
 
-#### Rollback
+#### Rollback (to an earlier completed deployment)
 ` + "```" + `
-dhq rollback <deployment-id> -p <project> --json
+dhq rollback <earlier-deployment-id> -p <project> --json
 ` + "```" + `
 
 #### Manage environment variables
@@ -531,8 +531,9 @@ dhq api POST /projects/<id>/config_files --body '{"config_file":{...}}'
 
 ### "Something went wrong"
 1. ` + "`dhq deployments logs <id> -p <project>`" + ` → read logs
-2. ` + "`dhq rollback <id> -p <project> --json`" + ` → rollback if needed
+2. ` + "`dhq retry <id> -p <project> --json`" + ` → retry a failed deployment once the cause is fixed
 3. ` + "`dhq deployments abort <id> -p <project>`" + ` → abort if running
+4. ` + "`dhq rollback <earlier-id> -p <project> --json`" + ` → only when a deployment COMPLETED but the release is bad: pass the earlier completed deployment to go back to. A failed deployment can't be rolled back, and nor can the latest completed one, so never roll back automatically after a failure
 
 ### "Test connectivity"
 1. ` + "`dhq test-access -p <project> --json`" + ` → test all servers + repo

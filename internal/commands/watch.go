@@ -198,7 +198,10 @@ func followDeploymentPlain(ctx context.Context, client *sdk.Client, env *output.
 			env.Status("")
 			env.Status("Next commands:")
 			env.Status("  dhq deployments logs %s -p %s", deploymentID, projectID)
-			env.Status("  dhq rollback %s -p %s", deploymentID, projectID)
+			// Not rollback: a failed deployment can't be rolled back to, and the
+			// last good one is still the latest completed deployment, which the
+			// API refuses to roll back to as well.
+			env.Status("  dhq retry %s -p %s", deploymentID, projectID)
 			return dep, nil
 		case "cancelled":
 			env.Status("")

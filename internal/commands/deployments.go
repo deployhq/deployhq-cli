@@ -359,8 +359,17 @@ func newDeploymentsAbortCmd() *cobra.Command {
 func newDeploymentsRollbackCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "rollback <identifier>",
-		Short: "Rollback a deployment",
-		Args:  cobra.ExactArgs(1),
+		Short: "Roll back to an earlier completed deployment",
+		Long: `Start a new deployment that takes the server back to the given deployment's
+revision. Pass the identifier of the earlier, completed deployment you want to
+go back to, not the one you want to undo.
+
+The given deployment must be completed and must not be the most recent completed
+deployment on its server or group. A failed deployment never counts as
+completed, so after a failure the last good deployment is still the most recent
+one and can't be rolled back to. Read the logs and retry, or deploy a fixed
+revision, instead.`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			projectID, err := cliCtx.RequireProject()
 			if err != nil {
