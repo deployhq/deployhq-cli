@@ -700,7 +700,7 @@ func waitForDeployment(ctx context.Context, client *sdk.Client, env *output.Enve
 	if dep.Status != "completed" {
 		return &output.UserError{
 			Message: deploymentNotCompletedMessage(dep),
-			Hint:    fmt.Sprintf("dhq deployments logs %s -p %s", depID, projectID),
+			Hint:    fmt.Sprintf("dhq deployments logs %s -p %s, then dhq retry %s -p %s once the cause is fixed", depID, projectID, depID, projectID),
 		}
 	}
 	if !env.WantsJSON() {
