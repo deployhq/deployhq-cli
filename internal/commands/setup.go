@@ -493,9 +493,15 @@ dhq deployments watch <id> -p <project>
 dhq deployments logs <id> -p <project>
 ` + "```" + `
 
-#### Rollback
+#### Rollback (to an earlier completed deployment)
 ` + "```" + `
-dhq rollback <deployment-id> -p <project> --json
+dhq rollback <earlier-deployment-id> -p <project> --json
+` + "```" + `
+
+#### Restore the last good release after a failed deployment
+` + "```" + `
+dhq deployments show <failed-id> -p <project> --json   # start_revision = last good commit
+dhq deploy -p <project> -s <server> -r <start_revision> --start-revision <end_revision> --json
 ` + "```" + `
 
 #### Manage environment variables
@@ -531,8 +537,10 @@ dhq api POST /projects/<id>/config_files --body '{"config_file":{...}}'
 
 ### "Something went wrong"
 1. ` + "`dhq deployments logs <id> -p <project>`" + ` → read logs
-2. ` + "`dhq rollback <id> -p <project> --json`" + ` → rollback if needed
-3. ` + "`dhq deployments abort <id> -p <project>`" + ` → abort if running
+2. ` + "`dhq deployments abort <id> -p <project>`" + ` → abort if running
+3. ` + "`dhq retry <id> -p <project> --json`" + ` → retry a failed deployment once the cause is fixed
+4. ` + "`dhq deploy -p <project> -s <server> -r <start_revision> --start-revision <end_revision> --json`" + ` → restore the last good release after a failure, by reversing what the failed run uploaded. Take both revisions from ` + "`dhq deployments show <failed-id> --json`" + `: ` + "`start_revision`" + ` is the last good commit. Deploying a fix alone can leave files the failed run uploaded on the server. If a zero-downtime server failed before its release link was switched, it is still on its previous release and needs nothing undone
+5. ` + "`dhq rollback <earlier-id> -p <project> --json`" + ` → only when a deployment COMPLETED but the release is bad: pass the earlier completed deployment to go back to. A failed deployment can't be rolled back, and nor can the latest completed one, so never roll back automatically after a failure
 
 ### "Test connectivity"
 1. ` + "`dhq test-access -p <project> --json`" + ` → test all servers + repo

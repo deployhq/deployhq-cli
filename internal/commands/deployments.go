@@ -359,8 +359,30 @@ func newDeploymentsAbortCmd() *cobra.Command {
 func newDeploymentsRollbackCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "rollback <identifier>",
-		Short: "Rollback a deployment",
-		Args:  cobra.ExactArgs(1),
+		Short: "Roll back to an earlier completed deployment",
+		Long: `Start a new deployment that takes the server back to the given deployment's
+revision. Pass the identifier of the earlier, completed deployment you want to
+go back to, not the one you want to undo.
+
+The given deployment must be completed and must not be the most recent completed
+deployment on its server or group. A failed deployment never counts as
+completed, so after a failure the last good deployment is still the most recent
+one and can't be rolled back to.
+
+To take a server back to the last good release after a failed deployment,
+reverse what the failed run uploaded instead. Read the failed deployment's
+start_revision (the last good commit) and end_revision with
+"dhq deployments show <failed-id> --json", then deploy the start revision with
+the end revision as its starting point:
+
+  dhq deploy -s <server> -r <start_revision> --start-revision <end_revision>
+
+Deploying a fix on its own is not enough: it is compared against the last good
+revision, so a file the failed run uploaded and the fix puts back unchanged is
+never uploaded again. If the deployment failed before a zero-downtime server's
+release link was switched, that server is still on its previous release and
+needs nothing undone.`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			projectID, err := cliCtx.RequireProject()
 			if err != nil {

@@ -72,9 +72,13 @@ Retry:
 - The retry command is a TOP-LEVEL shortcut — NOT a flag on dhq deploy
 
 Rollback:
-- To undo a bad deploy: dhq rollback <deployment-id> -p <project>
-- Rollback re-deploys the previous revision, it does NOT restore files from backup
-- For atomic deploys, rollback is near-instant (symlink switch)
+- To undo a bad deploy that COMPLETED: dhq rollback <id-of-the-earlier-good-deployment> -p <project>
+- Pass the deployment to go back TO, not the one to undo. It must be completed and not the latest completed one
+- Rollback starts a new deployment that reverses the changes; it does NOT restore files from backup or switch a symlink back
+- A FAILED deployment cannot be fixed with rollback: the last good one is still the latest completed deployment, so the API refuses
+- To restore the last good release after a failure, reverse the failed upload: take start_revision (last good commit) and end_revision from dhq deployments show <failed-id> --json, then dhq deploy -p <project> -s <server> -r <start_revision> --start-revision <end_revision>
+- Deploying a fix alone can leave files the failed run uploaded on the server, because it is compared against the last good revision
+- If a zero-downtime server failed before its release link was switched, it is still on its previous release: nothing to undo
 
 IMPORTANT — Available dhq commands (ONLY suggest these, never invent commands):
 
@@ -101,7 +105,7 @@ Deployments:
 dhq deployments list|show|create|abort|retry|rollback|logs|watch -p <project>
 dhq deploy -p <project> -s <server> [-b <branch>] [-w]
 dhq retry <deployment-id> -p <project>
-dhq rollback <deployment-id> -p <project>
+dhq rollback <earlier-completed-deployment-id> -p <project>
 
 Repository:
 dhq repos show|create|update|branches|commits|commit-info|latest-revision -p <project>
@@ -183,9 +187,10 @@ Decision trees:
 
 "Something went wrong":
 1. dhq deployments logs <id> -p <project>  → read logs
-2. dhq retry <id> -p <project>             → retry the deployment
-3. dhq rollback <id> -p <project>          → rollback if needed
-4. dhq deployments abort <id> -p <project> → abort if running
+2. dhq deployments abort <id> -p <project> → abort if running
+3. dhq retry <id> -p <project>             → retry a failed deployment
+4. dhq deploy -p <project> -s <server> -r <start_revision> --start-revision <end_revision> → restore the last good release after a failure (revisions from dhq deployments show <failed-id> --json)
+5. dhq rollback <earlier-id> -p <project>  → only for a bad deploy that completed: go back to an earlier completed one
 
 "Deploy code":
 1. dhq servers list -p <project>           → find server
