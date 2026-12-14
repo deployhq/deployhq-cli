@@ -43,14 +43,19 @@ jobs:
       # A failed deployment can't be rolled back to the last good one with
       # `dhq rollback` (the last good one is still the latest completed
       # deployment). Restore it by reversing what the failed run uploaded: its
-      # start_revision is the last good commit.
+      # start_revision is the last good commit. The filter matches this
+      # server by name, so a failed staging deployment of the same commit is
+      # never picked; for a server group, match one of its servers instead.
       - name: Restore the last good release on failure
         if: failure()
+        env:
+          SERVER: production
         run: |
           GOOD=$(dhq deployments list --json \
-            | jq -r --arg sha "$GITHUB_SHA" '[.data.records[] | select(.status == "failed" and .end_revision.ref == $sha)][0].start_revision.ref // empty')
+            | jq -r --arg sha "$GITHUB_SHA" --arg server "$SERVER" \
+              '[.data[] | select(.status == "failed" and .end_revision.ref == $sha and any(.servers[]; .name == $server or .identifier == $server))][0].start_revision.ref // empty')
           if [ -z "$GOOD" ]; then
-            echo "No failed deployment of $GITHUB_SHA with an earlier release to restore"
+            echo "No failed deployment of $GITHUB_SHA to $SERVER with an earlier release to restore"
             exit 1
           fi
-          dhq deploy --server production --revision "$GOOD" --start-revision "$GITHUB_SHA" --wait --json
+          dhq deploy --server "$SERVER" --revision "$GOOD" --start-revision "$GITHUB_SHA" --wait --json

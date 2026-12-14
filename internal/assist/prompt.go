@@ -78,6 +78,7 @@ Rollback:
 - A FAILED deployment cannot be fixed with rollback: the last good one is still the latest completed deployment, so the API refuses
 - To restore the last good release after a failure, reverse the failed upload: take start_revision (last good commit) and end_revision from dhq deployments show <failed-id> --json, then dhq deploy -p <project> -s <server> -r <start_revision> --start-revision <end_revision>
 - Deploying a fix alone can leave files the failed run uploaded on the server, because it is compared against the last good revision
+- This reverses only the latest failure: if several deployments failed since the last good release, reverse each one in turn, newest first
 - If a zero-downtime server failed before its release link was switched, it is still on its previous release: nothing to undo
 
 IMPORTANT — Available dhq commands (ONLY suggest these, never invent commands):

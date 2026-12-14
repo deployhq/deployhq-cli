@@ -379,9 +379,14 @@ the end revision as its starting point:
 
 Deploying a fix on its own is not enough: it is compared against the last good
 revision, so a file the failed run uploaded and the fix puts back unchanged is
-never uploaded again. If the deployment failed before a zero-downtime server's
-release link was switched, that server is still on its previous release and
-needs nothing undone.`,
+never uploaded again.
+
+This reverses only the latest failure. If several deployments have failed since
+the last good release, reverse each of them in turn, newest first.
+
+If the deployment failed before a zero-downtime server's release link was
+switched, that server is still on its previous release and needs nothing
+undone.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			projectID, err := cliCtx.RequireProject()
