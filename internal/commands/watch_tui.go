@@ -80,7 +80,8 @@ func runWatchTUI(ctx context.Context, client *sdk.Client, env *output.Envelope, 
 		}
 		fmt.Fprintf(env.Stderr, "Next commands:\n") //nolint:errcheck
 		fmt.Fprintf(env.Stderr, "  dhq deployments logs %s -p %s\n", deploymentID, projectID) //nolint:errcheck
-		fmt.Fprintf(env.Stderr, "  dhq rollback %s -p %s\n", deploymentID, projectID) //nolint:errcheck
+		// Not rollback: see the matching comment in watch.go.
+		fmt.Fprintf(env.Stderr, "  dhq retry %s -p %s\n", deploymentID, projectID) //nolint:errcheck
 		return fm.status, &output.UserError{Message: "Deployment failed"}
 	}
 

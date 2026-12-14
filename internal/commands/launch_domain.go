@@ -394,7 +394,7 @@ func writeLaunchResult(env *output.Envelope, cfg launchConfig, server *sdk.Serve
 	env.Status("")
 	output.ColorGreen.Fprintf(env.Stderr, "Live: %s\n", liveURL) //nolint:errcheck
 	env.Status("Saved settings to .deployhq.toml — redeploy with 'dhq deploy -s %s'.", server.Identifier)
-	env.Status("Roll back anytime with 'dhq rollback <deployment>' — redeploys the previous revision ('dhq deployments list' shows history).")
+	env.Status("Roll back anytime with 'dhq rollback <earlier-deployment>' — redeploys that completed deployment's revision ('dhq deployments list' shows history).")
 	if domain != nil {
 		writeLaunchDomainReport(env, target, domain)
 	}

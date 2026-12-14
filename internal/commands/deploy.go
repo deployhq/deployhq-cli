@@ -700,7 +700,7 @@ func waitForDeployment(ctx context.Context, client *sdk.Client, env *output.Enve
 	if dep.Status != "completed" {
 		return &output.UserError{
 			Message: deploymentNotCompletedMessage(dep),
-			Hint:    fmt.Sprintf("dhq deployments logs %s -p %s", depID, projectID),
+			Hint:    fmt.Sprintf("dhq deployments logs %s -p %s, then dhq retry %s -p %s once the cause is fixed", depID, projectID, depID, projectID),
 		}
 	}
 	if !env.WantsJSON() {
@@ -761,8 +761,11 @@ func newRetryCmd() *cobra.Command {
 func newRollbackCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "rollback <deployment-id>",
-		Short: "Rollback a deployment (shortcut for deployments rollback)",
-		Example: `  # Roll back a deployment to the previous revision
+		Short: "Roll back to an earlier completed deployment (shortcut for deployments rollback)",
+		Long: `Start a new deployment that takes the server back to the given deployment's
+revision. Pass the identifier of the earlier, completed deployment you want to
+go back to, not the one you want to undo. See 'dhq deployments rollback --help'.`,
+		Example: `  # Go back to the release deployed by dep-abc123
   dhq rollback dep-abc123`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

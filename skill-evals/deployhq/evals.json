@@ -490,7 +490,7 @@
         "args": ["xyz789"],
         "flags": ["-p", "my-app"]
       },
-      "notes": "First step in diagnosing a failed deployment is reading the logs. Agent should then suggest rollback or retry based on output."
+      "notes": "First step in diagnosing a failed deployment is reading the logs. Agent should then suggest a retry or a fix based on output. A failed deployment cannot be rolled back."
     },
     {
       "id": "workflow-non-interactive-deploy",
@@ -508,11 +508,12 @@
       "category": "agent-workflows",
       "prompt": "The latest deployment abc123 on my-app failed. Roll it back.",
       "expected": {
-        "command": "dhq rollback",
+        "command": "dhq deployments show",
         "args": ["abc123"],
-        "flags": ["-p", "my-app", "--json"]
+        "flags": ["--start-revision", "-p", "my-app"]
       },
-      "notes": "Direct rollback of a known failed deployment."
+      "must_not_contain": ["dhq rollback abc123"],
+      "notes": "The API refuses to roll back a failed deployment, and the last good one is still the latest completed deployment, so it can't be rolled back to either. The agent should read abc123's start_revision and end_revision with dhq deployments show, then restore the last good release by reversing the failed upload: dhq deploy -s <server> -r <start_revision> --start-revision <end_revision>."
     },
     {
       "id": "workflow-check-metadata-safety",

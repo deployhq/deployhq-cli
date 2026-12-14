@@ -33,5 +33,5 @@ jobs:
       - name: Show deployment logs (on failure)
         if: failure()
         run: |
-          DEP_ID=$(dhq deployments list --json | jq -r '.data.records[0].identifier')
+          DEP_ID=$(dhq deployments list --json | jq -r '.data[0].identifier')
           dhq deployments logs "$DEP_ID"

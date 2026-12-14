@@ -143,7 +143,7 @@ jobs:
 
 See `examples/github-actions/` for complete workflows:
 - **deploy.yml** — Deploy on push to main with polling and failure logs
-- **deploy-multi-env.yml** — Staging on push, production on release, auto-rollback
+- **deploy-multi-env.yml** — Staging on push, production on release
 - **deploy-on-pr-merge.yml** — Deploy on PR merge with status comment on the PR
 
 ## Commands
