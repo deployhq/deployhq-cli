@@ -19,8 +19,7 @@ type mcpBinary struct {
 	args []string // extra args prepended before user args
 }
 
-// hostedMCPURL is the hosted, read-only DeployHQ MCP server. Nothing to
-// install; the user signs in to DeployHQ from their assistant.
+// hostedMCPURL is the hosted DeployHQ MCP server. Nothing to install; the user signs in to DeployHQ from their assistant.
 const hostedMCPURL = "https://mcp.deployhq.com/mcp"
 
 func newMCPCmd() *cobra.Command {
@@ -31,9 +30,11 @@ func newMCPCmd() *cobra.Command {
 		Long: `Show how to connect an AI assistant to the hosted DeployHQ MCP server at
 ` + hostedMCPURL + `
 
-Nothing to install: you sign in to DeployHQ from your assistant. The hosted
-server is read-only (accounts, projects, servers and deployments); use the
-CLI for anything that changes a deployment.
+Nothing to install: you sign in to DeployHQ from your assistant. By default the
+hosted server only reads (accounts, projects, servers and deployments). It can
+also deploy, and change project settings, when the account's AI Assistants (MCP)
+setting and you, on the approval screen, allow it. Use the CLI for scripts, CI
+and automation.
 
 The previous local stdio server (the deployhq-mcp-server npm package) is still
 available with --local. It is also used when stdin is piped, so existing client
@@ -94,8 +95,8 @@ func printHostedMCPSetup(env *output.Envelope) error {
 		})
 	}
 	env.Status("Hosted DeployHQ MCP server: %s", hostedMCPURL)
-	env.Status("Read-only for now: look at accounts, projects, servers and deployments.")
-	env.Status("Sign in to DeployHQ from your assistant; use the CLI to deploy or roll back.")
+	env.Status("Reads accounts, projects, servers and deployments. It can also deploy and change project settings when your account and you allow it.")
+	env.Status("Sign in to DeployHQ from your assistant; use the CLI for scripts, CI and automation.")
 	env.Status("")
 	env.Status("Claude Code:  %s", claudeCodeMCPCommand())
 	env.Status("Claude Desktop: Settings > Connectors > Add custom connector, and enter the URL above.")

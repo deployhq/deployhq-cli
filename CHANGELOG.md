@@ -9,6 +9,12 @@ While the CLI is pre-1.0, minor versions may carry breaking changes to the publi
 
 ## [Unreleased]
 
+### Changed
+
+- **`dhq mcp`** and the agent skill no longer call the hosted MCP server
+  read-only: it can also deploy and change project settings when the account and
+  the user allow it.
+
 ## [0.26.0] - 2026-12-03
 
 ### Added
