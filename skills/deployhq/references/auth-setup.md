@@ -227,9 +227,13 @@ dhq setup claude --uninstall  # remove (no dhq skills equivalent yet)
 ### `dhq mcp`
 Show how to connect an assistant to the hosted DeployHQ MCP server
 (`https://mcp.deployhq.com/mcp`). Nothing to install; the user signs in to
-DeployHQ from their assistant. The hosted server is read-only (accounts,
-projects, servers, deployments), so use the CLI for anything that changes a
-deployment.
+DeployHQ from their assistant. The hosted server reads accounts, projects,
+servers and deployments by default. When the account is set to Read and deploy
+(or Read, deploy and configure) and the person allows it on the approval screen,
+it can also deploy, schedule, retry, roll back and stop deployments. When the
+account is set to Read, deploy and configure and the person allows that too, it
+can also set up projects and change project settings. Use the CLI for scripts,
+CI and automation.
 
 ```bash
 dhq mcp --json                # hosted setup as JSON (url, claude_code, config)
